@@ -1,0 +1,717 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>KAZB — For Bodies That Move</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Cormorant+Garamond:ital,wght@0,300;0,400;1,300;1,400&family=Montserrat:wght@200;300;400&display=swap" rel="stylesheet">
+<style>
+:root {
+  --g1: #080d09;
+  --g2: #111a13;
+  --g3: #1e3322;
+  --g4: #2d4a32;
+  --beige: #f0ebe1;
+  --beige2: #c9bfaa;
+  --rose: #c49a72;
+  --rose2: #dbb990;
+  --rose3: #9a7055;
+}
+*,*::before,*::after{margin:0;padding:0;box-sizing:border-box;}
+html{scroll-behavior:smooth;}
+body{font-family:'Montserrat',sans-serif;background:var(--g1);color:var(--beige);cursor:none;overflow-x:hidden;}
+
+/* CURSOR */
+#cd{width:7px;height:7px;background:var(--rose);border-radius:50%;position:fixed;top:0;left:0;pointer-events:none;z-index:9999;transform:translate(-50%,-50%);transition:width .3s,height .3s,opacity .3s;}
+#cr{width:40px;height:40px;border:1px solid rgba(196,154,114,.45);border-radius:50%;position:fixed;top:0;left:0;pointer-events:none;z-index:9998;transform:translate(-50%,-50%);transition:width .4s,height .4s,opacity .4s;}
+body.hov #cd{width:14px;height:14px;}
+body.hov #cr{width:70px;height:70px;opacity:.2;}
+
+/* LOADER */
+#loader{position:fixed;inset:0;z-index:9000;background:var(--g1);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2rem;}
+#ll{font-family:'Bebas Neue',sans-serif;font-size:5rem;letter-spacing:.5em;color:var(--beige);opacity:0;animation:fi .6s ease .1s forwards;}
+#lbw{width:220px;height:1px;background:rgba(196,154,114,.1);}
+#lb{height:1px;background:linear-gradient(to right,var(--rose3),var(--rose2));width:0%;transition:width .04s linear;}
+#ln{font-size:.5rem;letter-spacing:.4em;color:rgba(240,235,225,.25);}
+@keyframes fi{to{opacity:1;}}
+
+/* NAV */
+nav{position:fixed;top:0;left:0;right:0;z-index:100;padding:2rem 5rem;display:flex;justify-content:space-between;align-items:center;transition:all .5s ease;}
+nav.sc{padding:1.2rem 5rem;background:rgba(8,13,9,.92);backdrop-filter:blur(24px);border-bottom:1px solid rgba(196,154,114,.07);}
+.nl{font-family:'Bebas Neue',sans-serif;font-size:1.8rem;letter-spacing:.35em;color:var(--beige);text-decoration:none;}
+.nls{display:flex;gap:3rem;list-style:none;}
+.nls a{font-size:.57rem;letter-spacing:.25em;text-transform:uppercase;color:rgba(240,235,225,.55);text-decoration:none;transition:color .3s;}
+.nls a:hover{color:var(--rose);}
+.nc{font-size:.57rem;letter-spacing:.2em;text-transform:uppercase;color:var(--rose2);text-decoration:none;border:1px solid rgba(196,154,114,.3);padding:.8rem 2rem;transition:all .3s;}
+.nc:hover{background:rgba(196,154,114,.08);border-color:var(--rose2);}
+
+/* HERO */
+.hero{height:100vh;position:relative;display:flex;align-items:flex-end;overflow:hidden;}
+.hero-video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center;filter:saturate(.4) brightness(.4);}
+.hero-ov{position:absolute;inset:0;background:linear-gradient(110deg,rgba(8,13,9,.95) 0%,rgba(8,13,9,.55) 55%,rgba(8,13,9,.15) 100%);}
+.hero-grain{position:absolute;inset:0;pointer-events:none;background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 512 512' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.75' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.045'/%3E%3C/svg%3E");opacity:.7;}
+
+/* WebGL canvas overlay */
+#webgl-canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:2;}
+
+.hero-content{position:relative;z-index:3;padding:0 5rem 7rem;width:100%;}
+.hero-tag{font-size:.55rem;letter-spacing:.5em;text-transform:uppercase;color:var(--rose);margin-bottom:2rem;display:flex;align-items:center;gap:1.2rem;opacity:0;animation:su .7s ease 1.8s forwards;}
+.hero-tag::before{content:'';width:45px;height:1px;background:var(--rose);}
+.hero-title{font-family:'Bebas Neue',sans-serif;font-size:clamp(5rem,14vw,14rem);line-height:.85;letter-spacing:.02em;color:var(--beige);}
+.hero-title .hl{display:block;overflow:hidden;}
+.hero-title .hl span{display:block;opacity:0;transform:translateY(110%);}
+.hero-title .rose{color:var(--rose);}
+
+.hero-r{position:absolute;right:5rem;bottom:7rem;z-index:3;text-align:right;opacity:0;animation:sl .7s ease 2.3s forwards;}
+.hero-tag2{font-family:'Cormorant Garamond',serif;font-size:1.1rem;font-style:italic;color:rgba(240,235,225,.45);display:block;margin-bottom:2rem;}
+.btn{display:inline-flex;align-items:center;gap:1rem;font-size:.57rem;letter-spacing:.25em;text-transform:uppercase;color:var(--rose2);text-decoration:none;border:1px solid rgba(196,154,114,.35);padding:1.3rem 2.8rem;transition:all .4s ease;position:relative;overflow:hidden;}
+.btn::before{content:'';position:absolute;inset:0;background:rgba(196,154,114,.08);transform:scaleX(0);transform-origin:left;transition:transform .4s ease;}
+.btn:hover::before{transform:scaleX(1);}
+.btn:hover{border-color:var(--rose2);gap:1.8rem;}
+.btn::after{content:'→';}
+
+.hero-scroll{position:absolute;bottom:2.5rem;left:50%;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:.8rem;z-index:3;}
+.hs-txt{font-size:.47rem;letter-spacing:.4em;text-transform:uppercase;color:rgba(240,235,225,.22);}
+.hs-line{width:1px;height:65px;background:linear-gradient(to bottom,var(--rose),transparent);animation:sp 2.5s ease infinite;}
+
+@keyframes su{from{opacity:0;transform:translateY(15px)}to{opacity:1;transform:translateY(0)}}
+@keyframes sl{from{opacity:0;transform:translateX(15px)}to{opacity:1;transform:translateX(0)}}
+@keyframes sp{0%{transform:scaleY(0);transform-origin:top}50%{transform:scaleY(1);transform-origin:top}51%{transform:scaleY(1);transform-origin:bottom}100%{transform:scaleY(0);transform-origin:bottom}}
+
+/* TICKER */
+.ticker{background:var(--rose);padding:.95rem 0;overflow:hidden;display:flex;}
+.ticker-t{display:flex;animation:tick 22s linear infinite;white-space:nowrap;}
+.ti{font-family:'Bebas Neue',sans-serif;font-size:.95rem;letter-spacing:.2em;color:var(--g1);padding:0 2.5rem;flex-shrink:0;opacity:.85;}
+.td{color:rgba(8,13,9,.35);}
+@keyframes tick{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+
+/* STATS */
+.stats{background:var(--g3);padding:4rem 5rem;display:grid;grid-template-columns:repeat(4,1fr);gap:2rem;border-bottom:1px solid rgba(196,154,114,.07);}
+.stat{text-align:center;}
+.stat-n{font-family:'Bebas Neue',sans-serif;font-size:4rem;letter-spacing:.05em;color:var(--rose2);line-height:1;}
+.stat-l{font-size:.52rem;letter-spacing:.28em;text-transform:uppercase;color:rgba(240,235,225,.35);margin-top:.5rem;}
+
+/* WEBGL SECTION */
+.webgl-section{height:200vh;position:relative;}
+.webgl-sticky{position:sticky;top:0;height:100vh;overflow:hidden;}
+#webgl-scene{position:absolute;inset:0;width:100%;height:100%;}
+.webgl-text{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:center;padding:0 5rem;pointer-events:none;z-index:2;}
+.wt-label{font-size:.55rem;letter-spacing:.45em;text-transform:uppercase;color:var(--rose);display:flex;align-items:center;gap:1rem;margin-bottom:2rem;opacity:0;transition:opacity .8s ease;}
+.wt-label::before{content:'';width:28px;height:1px;background:var(--rose);}
+.wt-title{font-family:'Bebas Neue',sans-serif;font-size:clamp(3.5rem,8vw,8rem);line-height:.88;letter-spacing:.03em;color:var(--beige);opacity:0;transform:translateY(20px);transition:opacity .8s ease,transform .8s ease;}
+.wt-title em{color:var(--rose);font-style:normal;}
+.wt-sub{font-family:'Cormorant Garamond',serif;font-size:1.1rem;font-style:italic;color:rgba(240,235,225,.4);margin-top:1.5rem;max-width:320px;opacity:0;transition:opacity .8s ease .2s;}
+.webgl-text.vis .wt-label,.webgl-text.vis .wt-title,.webgl-text.vis .wt-sub{opacity:1;transform:translateY(0);}
+
+/* SPLIT IMAGE SECTION */
+.split{display:grid;grid-template-columns:1fr 1fr;min-height:90vh;}
+.split-img{position:relative;overflow:hidden;}
+.split-img img{width:100%;height:100%;object-fit:cover;filter:saturate(.6) brightness(.75);transition:transform 8s ease,filter 8s ease;}
+.split-img:hover img{transform:scale(1.04);filter:saturate(.8) brightness(.85);}
+.split-line{position:absolute;top:0;bottom:0;right:0;width:1px;background:linear-gradient(to bottom,transparent,rgba(196,154,114,.25) 30%,rgba(196,154,114,.25) 70%,transparent);}
+.split-content{background:var(--g3);padding:8rem 5rem;display:flex;flex-direction:column;justify-content:center;position:relative;overflow:hidden;}
+.split-content::after{content:'KAZB';position:absolute;bottom:-3rem;right:-1rem;font-family:'Bebas Neue',sans-serif;font-size:12rem;color:rgba(196,154,114,.03);pointer-events:none;letter-spacing:.05em;line-height:1;}
+.lbl{font-size:.53rem;letter-spacing:.45em;text-transform:uppercase;color:var(--rose);display:flex;align-items:center;gap:1rem;margin-bottom:2.5rem;}
+.lbl::before{content:'';width:26px;height:1px;background:var(--rose);}
+.big-title{font-family:'Bebas Neue',sans-serif;font-size:clamp(3rem,6vw,6rem);line-height:.9;color:var(--beige);letter-spacing:.03em;margin-bottom:2.5rem;}
+.big-title em{color:var(--rose);font-style:normal;}
+.body-text{font-size:.74rem;line-height:2.1;color:rgba(240,235,225,.45);font-weight:300;max-width:400px;}
+
+/* PILLARS */
+.pillars{background:var(--g1);padding:7rem 5rem;}
+.sec-head{display:flex;justify-content:space-between;align-items:flex-end;margin-bottom:4rem;}
+.sec-title{font-family:'Bebas Neue',sans-serif;font-size:clamp(3rem,7vw,7rem);line-height:.88;color:var(--beige);letter-spacing:.03em;}
+.sec-title em{color:var(--rose);font-style:normal;}
+.sec-sub{font-size:.68rem;line-height:2;color:rgba(240,235,225,.3);max-width:220px;text-align:right;font-weight:300;}
+.pgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:1px;background:rgba(196,154,114,.07);}
+.pc{background:var(--g1);padding:3rem 2.2rem;position:relative;overflow:hidden;transition:background .4s;cursor:none;--sx:50%;--sy:50%;--so:0;}
+.pc::after{content:'';position:absolute;inset:0;background:radial-gradient(circle at var(--sx) var(--sy),rgba(196,154,114,.1) 0%,transparent 65%);opacity:var(--so);pointer-events:none;transition:opacity .3s;}
+.pc:hover{background:rgba(30,51,34,.7);}
+.pc-n{font-family:'Bebas Neue',sans-serif;font-size:4rem;color:rgba(196,154,114,.06);position:absolute;top:.8rem;right:1.2rem;line-height:1;transition:color .4s;}
+.pc:hover .pc-n{color:rgba(196,154,114,.12);}
+.pc-icon{font-size:1.5rem;margin-bottom:1.5rem;display:block;opacity:.45;}
+.pc-name{font-family:'Cormorant Garamond',serif;font-size:1.4rem;color:var(--beige);margin-bottom:.8rem;line-height:1.2;}
+.pc-desc{font-size:.62rem;line-height:1.9;color:rgba(240,235,225,.38);font-weight:300;}
+.pc-bar{position:absolute;bottom:0;left:0;width:100%;height:2px;background:linear-gradient(to right,var(--rose),transparent);transform:scaleX(0);transform-origin:left;transition:transform .5s ease;}
+.pc:hover .pc-bar{transform:scaleX(1);}
+
+/* GALLERY */
+.gallery{display:grid;grid-template-columns:repeat(3,1fr);gap:2px;height:100vh;background:var(--g1);}
+.gc{position:relative;overflow:hidden;}
+.gc img{width:100%;height:100%;object-fit:cover;filter:saturate(.45) brightness(.65);transition:transform 7s ease,filter .6s ease;}
+.gc:hover img{transform:scale(1.06);filter:saturate(.8) brightness(.85);}
+.gc-ov{position:absolute;inset:0;background:linear-gradient(to top,rgba(8,13,9,.88) 0%,transparent 55%);opacity:0;transition:opacity .5s;}
+.gc:hover .gc-ov{opacity:1;}
+.gc-lb{position:absolute;bottom:2.5rem;left:2.5rem;}
+.gc-lb span{display:block;font-family:'Bebas Neue',sans-serif;font-size:2.2rem;letter-spacing:.05em;color:var(--beige);transform:translateY(16px);opacity:0;transition:all .5s ease;}
+.gc-lb small{display:block;font-size:.52rem;letter-spacing:.25em;text-transform:uppercase;color:var(--rose2);transform:translateY(10px);opacity:0;transition:all .5s ease .1s;}
+.gc:hover .gc-lb span,.gc:hover .gc-lb small{transform:translateY(0);opacity:1;}
+
+/* SERVICES */
+.services{background:var(--g3);padding:7rem 5rem;}
+.sgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:1px;background:rgba(196,154,114,.05);margin-top:4rem;}
+.sc2{background:var(--g3);padding:3rem 2.5rem;position:relative;overflow:hidden;transition:background .4s;cursor:none;--sx:50%;--sy:50%;--so:0;}
+.sc2::before{content:'';position:absolute;inset:0;background:radial-gradient(circle at var(--sx) var(--sy),rgba(196,154,114,.07) 0%,transparent 65%);opacity:var(--so);pointer-events:none;transition:opacity .3s;}
+.sc2::after{content:'';position:absolute;bottom:0;left:0;right:0;height:1px;background:linear-gradient(to right,var(--rose),transparent);transform:scaleX(0);transform-origin:left;transition:transform .5s ease;}
+.sc2:hover{background:rgba(45,74,50,.5);}
+.sc2:hover::after{transform:scaleX(1);}
+.si{font-size:1.2rem;margin-bottom:1.5rem;display:block;opacity:.4;}
+.sn{font-family:'Cormorant Garamond',serif;font-size:1.45rem;color:var(--beige);margin-bottom:.9rem;line-height:1.2;}
+.sd{font-size:.63rem;line-height:1.95;color:rgba(240,235,225,.38);font-weight:300;margin-bottom:2rem;}
+.sl{font-size:.53rem;letter-spacing:.2em;text-transform:uppercase;color:var(--rose2);text-decoration:none;display:inline-flex;align-items:center;gap:.6rem;transition:gap .3s;}
+.sl:hover{gap:1.2rem;}
+
+/* QUOTE */
+.quote-section{background:var(--g1);padding:11rem 5rem;text-align:center;position:relative;overflow:hidden;}
+.qbg{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);font-family:'Bebas Neue',sans-serif;font-size:28vw;color:rgba(196,154,114,.022);pointer-events:none;white-space:nowrap;letter-spacing:.05em;line-height:1;}
+.qq{font-family:'Cormorant Garamond',serif;font-size:clamp(1.8rem,4vw,4rem);font-weight:300;font-style:italic;color:var(--beige);line-height:1.45;max-width:1000px;margin:0 auto 2.5rem;position:relative;z-index:1;}
+.qq em{font-style:normal;color:var(--rose2);}
+.qa{font-size:.57rem;letter-spacing:.35em;text-transform:uppercase;color:var(--rose);position:relative;z-index:1;}
+
+/* PROCESS */
+.process{background:var(--g3);padding:7rem 5rem;}
+.psteps{display:grid;grid-template-columns:repeat(4,1fr);margin-top:4rem;position:relative;}
+.pline{position:absolute;top:2.8rem;left:2.8rem;right:2.8rem;height:1px;background:linear-gradient(to right,var(--rose3),rgba(196,154,114,.15),var(--rose3));}
+.ps{padding-right:3rem;}
+.psc{width:5.5rem;height:5.5rem;border:1px solid rgba(196,154,114,.2);border-radius:50%;display:flex;align-items:center;justify-content:center;font-family:'Bebas Neue',sans-serif;font-size:1.4rem;letter-spacing:.05em;color:var(--rose);margin-bottom:2.5rem;background:var(--g3);position:relative;z-index:1;transition:all .4s ease;cursor:none;}
+.ps:hover .psc{background:var(--rose);color:var(--g1);border-color:var(--rose);}
+.psn{font-family:'Cormorant Garamond',serif;font-size:1.3rem;color:var(--beige);margin-bottom:.8rem;}
+.psd{font-size:.62rem;line-height:1.9;color:rgba(240,235,225,.38);font-weight:300;}
+
+/* CONTACT */
+.contact{background:var(--g2);padding:7rem 5rem;display:grid;grid-template-columns:1fr 1fr;gap:8rem;}
+.ct{font-family:'Bebas Neue',sans-serif;font-size:clamp(3.5rem,7vw,7rem);line-height:.88;color:var(--beige);letter-spacing:.03em;margin-bottom:2rem;}
+.ct em{color:var(--rose);font-style:normal;}
+.cb{font-size:.73rem;line-height:2;color:rgba(240,235,225,.38);font-weight:300;margin-bottom:3rem;max-width:360px;}
+.cls{display:flex;flex-direction:column;gap:1rem;}
+.cls a{font-size:.63rem;letter-spacing:.15em;color:var(--rose2);text-decoration:none;display:flex;align-items:center;gap:1rem;transition:gap .3s;}
+.cls a:hover{gap:1.6rem;}
+.cls a::before{content:'→';opacity:.4;}
+.cform{display:flex;flex-direction:column;gap:1.5rem;}
+.fg{display:flex;flex-direction:column;gap:.5rem;}
+.fg label{font-size:.48rem;letter-spacing:.3em;text-transform:uppercase;color:rgba(240,235,225,.28);}
+.fg input,.fg textarea,.fg select{background:rgba(255,255,255,.025);border:1px solid rgba(196,154,114,.13);padding:1rem 1.2rem;color:var(--beige);font-family:'Montserrat',sans-serif;font-size:.7rem;font-weight:300;outline:none;transition:border-color .3s;width:100%;}
+.fg input:focus,.fg textarea:focus,.fg select:focus{border-color:rgba(196,154,114,.45);}
+.fg textarea{resize:none;height:110px;}
+.fg select option{background:var(--g2);}
+.bsub{background:var(--rose);border:none;color:var(--g1);padding:1.2rem 3rem;font-family:'Bebas Neue',sans-serif;font-size:1rem;letter-spacing:.2em;cursor:none;transition:background .3s;align-self:flex-start;margin-top:.5rem;}
+.bsub:hover{background:var(--rose2);}
+
+/* FOOTER */
+footer{background:var(--g1);border-top:1px solid rgba(196,154,114,.06);padding:2.5rem 5rem;display:flex;justify-content:space-between;align-items:center;}
+.fl{font-family:'Bebas Neue',sans-serif;font-size:1.4rem;letter-spacing:.3em;color:var(--beige);}
+.ft{font-family:'Cormorant Garamond',serif;font-size:.9rem;font-style:italic;color:rgba(240,235,225,.28);}
+.fc{font-size:.48rem;letter-spacing:.15em;color:rgba(240,235,225,.18);}
+
+/* REVEALS */
+.r{opacity:0;transform:translateY(28px);transition:opacity .9s ease,transform .9s ease;}
+.r.on{opacity:1;transform:translateY(0);}
+.r1{transition-delay:.1s}.r2{transition-delay:.2s}.r3{transition-delay:.3s}.r4{transition-delay:.4s}
+
+/* RESPONSIVE */
+@media(max-width:1024px){
+  nav{padding:1.5rem 2.5rem;}nav.sc{padding:1.2rem 2.5rem;}
+  .nls{display:none;}
+  .hero-content{padding:0 2.5rem 6rem;}
+  .hero-r{right:2.5rem;bottom:6rem;}
+  .stats{grid-template-columns:repeat(2,1fr);padding:3rem 2.5rem;}
+  .split{grid-template-columns:1fr;}
+  .split-img{height:60vw;}
+  .pgrid,.sgrid{grid-template-columns:1fr 1fr;}
+  .gallery{grid-template-columns:1fr;height:auto;}
+  .gc{height:60vw;}
+  .psteps{grid-template-columns:1fr 1fr;gap:3rem;}
+  .pline{display:none;}
+  .contact{grid-template-columns:1fr;gap:4rem;}
+  .pillars,.services,.process,.contact,.quote-section{padding:5rem 2.5rem;}
+  footer{flex-direction:column;gap:1rem;text-align:center;padding:2rem;}
+  .sec-head{flex-direction:column;align-items:flex-start;gap:1.5rem;}
+  .sec-sub{text-align:left;}
+}
+</style>
+</head>
+<body>
+
+<div id="loader">
+  <div id="ll">KAZB</div>
+  <div id="lbw"><div id="lb"></div></div>
+  <div id="ln">0%</div>
+</div>
+
+<div id="cd"></div>
+<div id="cr"></div>
+
+<nav id="nav">
+  <a href="#" class="nl">KAZB</a>
+  <ul class="nls">
+    <li><a href="#about">Approach</a></li>
+    <li><a href="#services">Services</a></li>
+    <li><a href="#process">Process</a></li>
+  </ul>
+  <a href="#contact" class="nc">Book a Session</a>
+</nav>
+
+<!-- HERO with video + WebGL -->
+<section class="hero">
+  <video class="hero-video" autoplay muted loop playsinline>
+    <source src="hero-video.mp4" type="video/mp4">
+  </video>
+  <div class="hero-ov"></div>
+  <div class="hero-grain"></div>
+  <canvas id="webgl-canvas"></canvas>
+
+  <div class="hero-content">
+    <div class="hero-tag">Personal Training & Wellness — Montreal</div>
+    <h1 class="hero-title">
+      <span class="hl"><span>BODIES</span></span>
+      <span class="hl"><span class="rose">BUILT</span></span>
+      <span class="hl"><span>TO LAST</span></span>
+    </h1>
+  </div>
+  <div class="hero-r">
+    <span class="hero-tag2">For bodies that move</span>
+    <a href="#contact" class="btn">Begin Your Journey</a>
+  </div>
+  <div class="hero-scroll"><span class="hs-txt">Scroll</span><div class="hs-line"></div></div>
+</section>
+
+<!-- TICKER -->
+<div class="ticker">
+  <div class="ticker-t">
+    <span class="ti">PREHAB <span class="td">✦</span></span>
+    <span class="ti">STRENGTH TRAINING <span class="td">✦</span></span>
+    <span class="ti">YOGA INTEGRATION <span class="td">✦</span></span>
+    <span class="ti">INJURY RECOVERY <span class="td">✦</span></span>
+    <span class="ti">FULL BODY RESILIENCE <span class="td">✦</span></span>
+    <span class="ti">MOBILITY WORK <span class="td">✦</span></span>
+    <span class="ti">MIND-BODY CONNECTION <span class="td">✦</span></span>
+    <span class="ti">PREHAB <span class="td">✦</span></span>
+    <span class="ti">STRENGTH TRAINING <span class="td">✦</span></span>
+    <span class="ti">YOGA INTEGRATION <span class="td">✦</span></span>
+    <span class="ti">INJURY RECOVERY <span class="td">✦</span></span>
+    <span class="ti">FULL BODY RESILIENCE <span class="td">✦</span></span>
+    <span class="ti">MOBILITY WORK <span class="td">✦</span></span>
+    <span class="ti">MIND-BODY CONNECTION <span class="td">✦</span></span>
+  </div>
+</div>
+
+<!-- STATS -->
+<div class="stats">
+  <div class="stat r"><div class="stat-n" data-count="8">0</div><div class="stat-l">Years Experience</div></div>
+  <div class="stat r r1"><div class="stat-n" data-count="200">0</div><div class="stat-l">Clients Transformed</div></div>
+  <div class="stat r r2"><div class="stat-n" data-count="4">0</div><div class="stat-l">Core Disciplines</div></div>
+  <div class="stat r r3"><div class="stat-n" data-count="100">0</div><div class="stat-l">% Full Body Approach</div></div>
+</div>
+
+<!-- WEBGL 3D SECTION -->
+<div class="webgl-section" id="webgl-trigger">
+  <div class="webgl-sticky">
+    <canvas id="webgl-scene"></canvas>
+    <div class="webgl-text" id="webgl-text">
+      <div class="wt-label">The Approach</div>
+      <h2 class="wt-title">STRENGTH<br><em>IN MOTION</em></h2>
+      <p class="wt-sub">Every rep, every breath, every movement — building a body that endures.</p>
+    </div>
+  </div>
+</div>
+
+<!-- SPLIT - ABOUT -->
+<section class="split" id="about">
+  <div class="split-img">
+    <img src="img-yoga.jpg" alt="Yoga" style="object-position:center 40%;">
+    <div class="split-line"></div>
+  </div>
+  <div class="split-content">
+    <div class="lbl r">The KAZB Philosophy</div>
+    <h2 class="big-title r r1">RESILIENCE<br>FROM THE<br><em>INSIDE OUT</em></h2>
+    <p class="body-text r r2">The human body is not a machine to be optimized — it's a living system to be understood. Kayne brings a whole-body approach to movement, weaving together strength, prehab, yoga, and injury intelligence into a practice that lasts a lifetime.</p>
+  </div>
+</section>
+
+<!-- PILLARS -->
+<section class="pillars">
+  <div class="sec-head r">
+    <h2 class="sec-title">THE FOUR<br><em>PILLARS</em></h2>
+    <p class="sec-sub">Every session draws from all four disciplines — no shortcuts.</p>
+  </div>
+  <div class="pgrid">
+    <div class="pc r"><div class="pc-n">01</div><span class="pc-icon">◈</span><div class="pc-name">Prehab & Prevention</div><p class="pc-desc">Build the foundation before the injury happens. Mobility and stability work protecting your body for decades.</p><div class="pc-bar"></div></div>
+    <div class="pc r r1"><div class="pc-n">02</div><span class="pc-icon">△</span><div class="pc-name">Strength & Structure</div><p class="pc-desc">Functional strength that translates to real life. Programming built around your unique biomechanics.</p><div class="pc-bar"></div></div>
+    <div class="pc r r2"><div class="pc-n">03</div><span class="pc-icon">○</span><div class="pc-name">Yoga & Flow</div><p class="pc-desc">Where breath meets movement. Integrated yoga deepening body awareness and accelerating recovery.</p><div class="pc-bar"></div></div>
+    <div class="pc r r3"><div class="pc-n">04</div><span class="pc-icon">✦</span><div class="pc-name">Injury Intelligence</div><p class="pc-desc">Work with your body, not against it. Evidence-based rehab getting you back to full capacity.</p><div class="pc-bar"></div></div>
+  </div>
+</section>
+
+<!-- GALLERY -->
+<div class="gallery">
+  <div class="gc"><img src="img-yoga.jpg" alt="Yoga" style="object-position:center 40%;"><div class="gc-ov"></div><div class="gc-lb"><span>Yoga & Flow</span><small>Mind-Body Connection</small></div></div>
+  <div class="gc"><img src="img-strength.jpg" alt="Strength" style="object-position:center 25%;"><div class="gc-ov"></div><div class="gc-lb"><span>Raw Strength</span><small>Push Your Limits</small></div></div>
+  <div class="gc"><img src="img-training.jpg" alt="Training" style="object-position:center 15%;"><div class="gc-ov"></div><div class="gc-lb"><span>1-on-1 Training</span><small>Personal Coaching</small></div></div>
+</div>
+
+<!-- SERVICES -->
+<section class="services" id="services">
+  <div class="sec-head r">
+    <h2 class="sec-title">SERVICES<br><em>FOR YOUR BODY</em></h2>
+    <p class="sec-sub">Tailored to your body, your history, where you want to go.</p>
+  </div>
+  <div class="sgrid">
+    <div class="sc2 r"><span class="si">◈</span><div class="sn">1-on-1 Personal Training</div><p class="sd">Private sessions built entirely around you. Comprehensive assessment, custom programming, hands-on coaching every step of the way.</p><a href="#contact" class="sl">Book →</a></div>
+    <div class="sc2 r r1"><span class="si">◇</span><div class="sn">Prehab Programs</div><p class="sd">Targeted protocols to address your weak links before they become injuries. Ideal for athletes, desk workers, everyone in between.</p><a href="#contact" class="sl">Learn more →</a></div>
+    <div class="sc2 r r2"><span class="si">○</span><div class="sn">Yoga & Mobility</div><p class="sd">Guided practice integrating breath, movement, and awareness. From beginner flows to advanced mobility work tailored to your body.</p><a href="#contact" class="sl">Explore →</a></div>
+    <div class="sc2 r r1"><span class="si">△</span><div class="sn">Injury Recovery</div><p class="sd">Return to movement with confidence. Evidence-based rehab programming designed in collaboration with your healthcare team.</p><a href="#contact" class="sl">Get started →</a></div>
+    <div class="sc2 r r2"><span class="si">□</span><div class="sn">Online Coaching</div><p class="sd">Train with Kayne from anywhere. Custom programming with video feedback, check-ins, and full access to your training portal.</p><a href="#contact" class="sl">Apply →</a></div>
+    <div class="sc2 r r3"><span class="si">✦</span><div class="sn">Body Assessment</div><p class="sd">A deep-dive into how your body moves. Postural analysis, movement screening, and a clear roadmap to better function.</p><a href="#contact" class="sl">Schedule →</a></div>
+  </div>
+</section>
+
+<!-- QUOTE -->
+<section class="quote-section">
+  <div class="qbg">KAZB</div>
+  <div class="lbl r" style="justify-content:center;margin-bottom:2.5rem;">Philosophy</div>
+  <blockquote class="qq r r1">"Movement is not something we do — it's something we <em>are</em>. The goal is never perfection. It's a body that shows up for you, <em>for life</em>."</blockquote>
+  <p class="qa r r2">— Kayne Bishop, KAZB</p>
+</section>
+
+<!-- PROCESS -->
+<section class="process" id="process">
+  <div class="lbl r">How It Works</div>
+  <h2 class="sec-title r r1">YOUR PATH TO<br><em>RESILIENCE</em></h2>
+  <div class="psteps">
+    <div class="pline"></div>
+    <div class="ps r"><div class="psc">01</div><div class="psn">Assessment</div><p class="psd">Full movement screening to understand your body, goals, and starting point.</p></div>
+    <div class="ps r r1"><div class="psc">02</div><div class="psn">Custom Plan</div><p class="psd">A personalised protocol built around your biomechanics and the life you want to live.</p></div>
+    <div class="ps r r2"><div class="psc">03</div><div class="psn">Train & Adapt</div><p class="psd">Consistent sessions with real-time coaching and programming that evolves as you do.</p></div>
+    <div class="ps r r3"><div class="psc">04</div><div class="psn">Long-Term Results</div><p class="psd">A body that moves better and stays resilient — not just 90 days, but for decades.</p></div>
+  </div>
+</section>
+
+<!-- CONTACT -->
+<section class="contact" id="contact">
+  <div class="r">
+    <div class="lbl">Get In Touch</div>
+    <h2 class="ct">START<br><em>MOVING</em></h2>
+    <p class="cb">Ready to build a body that lasts? Reach out to discuss your goals and how KAZB can help you move better — for life.</p>
+    <div class="cls">
+      <a href="tel:2267593300">226-759-3300</a>
+      <a href="mailto:hello@kazb.ca">hello@kazb.ca</a>
+      <a href="#">@kazb.official</a>
+    </div>
+  </div>
+  <div class="cform r r1">
+    <div class="fg"><label>Full Name</label><input type="text" placeholder="Your name"></div>
+    <div class="fg"><label>Email</label><input type="email" placeholder="your@email.com"></div>
+    <div class="fg"><label>Service</label><select><option value="">Select a service</option><option>1-on-1 Personal Training</option><option>Prehab Program</option><option>Yoga & Mobility</option><option>Injury Recovery</option><option>Online Coaching</option><option>Body Assessment</option></select></div>
+    <div class="fg"><label>Message</label><textarea placeholder="Tell Kayne about your goals..."></textarea></div>
+    <button class="bsub">SEND MESSAGE</button>
+  </div>
+</section>
+
+<footer>
+  <div class="fl">KAZB</div>
+  <div class="ft">For bodies that move</div>
+  <div class="fc">© 2026 KAZB — Kayne Bishop</div>
+</footer>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+// ── LOADER ──
+const bar=document.getElementById('lb'),num=document.getElementById('ln'),loader=document.getElementById('loader');
+let p=0;
+const iv=setInterval(()=>{
+  p+=Math.random()*13;
+  if(p>=100){p=100;clearInterval(iv);
+    setTimeout(()=>{
+      loader.style.transition='opacity .7s ease';
+      loader.style.opacity='0';
+      setTimeout(()=>{loader.style.display='none';heroAnim();initWebGL();},700);
+    },200);
+  }
+  bar.style.width=p+'%';num.textContent=Math.round(p)+'%';
+},65);
+
+// ── HERO TITLE ──
+function heroAnim(){
+  document.querySelectorAll('.hero-title .hl span').forEach((el,i)=>{
+    setTimeout(()=>{
+      el.style.transition='opacity .9s ease,transform 1s cubic-bezier(.16,1,.3,1)';
+      el.style.opacity='1';el.style.transform='translateY(0)';
+    },i*180+100);
+  });
+}
+
+// ── CURSOR ──
+const cd=document.getElementById('cd'),cr=document.getElementById('cr');
+let mx=0,my=0,rx=0,ry=0;
+document.addEventListener('mousemove',e=>{mx=e.clientX;my=e.clientY;cd.style.left=mx+'px';cd.style.top=my+'px';});
+(function aR(){rx+=(mx-rx)*.1;ry+=(my-ry)*.1;cr.style.left=rx+'px';cr.style.top=ry+'px';requestAnimationFrame(aR);})();
+document.querySelectorAll('a,button,.pc,.sc2,.gc,.ps').forEach(el=>{
+  el.addEventListener('mouseenter',()=>document.body.classList.add('hov'));
+  el.addEventListener('mouseleave',()=>document.body.classList.remove('hov'));
+});
+
+// ── NAV ──
+const nav=document.getElementById('nav');
+window.addEventListener('scroll',()=>nav.classList.toggle('sc',window.scrollY>60));
+
+// ── REVEAL ──
+const ro=new IntersectionObserver(entries=>{entries.forEach(e=>{if(e.isIntersecting)e.target.classList.add('on');});},{threshold:.12});
+document.querySelectorAll('.r').forEach(el=>ro.observe(el));
+
+// ── COUNTERS ──
+function animCount(el,target){
+  let c=0;const inc=target/55;
+  const t=setInterval(()=>{c+=inc;if(c>=target){c=target;clearInterval(t);}el.textContent=Math.round(c)+'+';},22);
+}
+const co=new IntersectionObserver(entries=>{
+  entries.forEach(e=>{if(e.isIntersecting){animCount(e.target,parseInt(e.target.dataset.count));co.unobserve(e.target);}});
+},{threshold:.5});
+document.querySelectorAll('[data-count]').forEach(el=>co.observe(el));
+
+// ── 3D TILT + SHIMMER ──
+function addTilt(sel){
+  document.querySelectorAll(sel).forEach(el=>{
+    let b;
+    el.addEventListener('mouseenter',()=>{b=el.getBoundingClientRect();el.style.transition='transform .15s ease';});
+    el.addEventListener('mousemove',e=>{
+      if(!b)return;
+      const x=(e.clientX-b.left)/b.width,y=(e.clientY-b.top)/b.height;
+      el.style.transform=`perspective(900px) rotateX(${(y-.5)*-13}deg) rotateY(${(x-.5)*13}deg) scale3d(1.02,1.02,1.02)`;
+      el.style.setProperty('--sx',x*100+'%');el.style.setProperty('--sy',y*100+'%');el.style.setProperty('--so','1');
+    });
+    el.addEventListener('mouseleave',()=>{
+      el.style.transition='transform .7s cubic-bezier(.16,1,.3,1)';
+      el.style.transform='perspective(900px) rotateX(0) rotateY(0) scale3d(1,1,1)';
+      el.style.setProperty('--so','0');b=null;
+    });
+  });
+}
+addTilt('.pc');addTilt('.sc2');
+
+// ── MAGNETIC BUTTONS ──
+document.querySelectorAll('.btn,.bsub,.nc').forEach(btn=>{
+  btn.addEventListener('mousemove',e=>{
+    const r=btn.getBoundingClientRect();
+    btn.style.transform=`translate(${(e.clientX-r.left-r.width/2)*.25}px,${(e.clientY-r.top-r.height/2)*.25}px)`;
+  });
+  btn.addEventListener('mouseleave',()=>{
+    btn.style.transition='transform .5s cubic-bezier(.16,1,.3,1)';
+    btn.style.transform='translate(0,0)';
+    setTimeout(()=>btn.style.transition='',500);
+  });
+});
+
+// ── HERO VIDEO PARALLAX ──
+window.addEventListener('scroll',()=>{
+  const v=document.querySelector('.hero-video');
+  if(v)v.style.transform=`translateY(${window.scrollY*.25}px)`;
+});
+
+// ── THREE.JS WEBGL 3D SCENE ──
+function initWebGL(){
+  const canvas=document.getElementById('webgl-scene');
+  const trigger=document.getElementById('webgl-trigger');
+  const wtxt=document.getElementById('webgl-text');
+
+  // Scene setup
+  const scene=new THREE.Scene();
+  const camera=new THREE.PerspectiveCamera(45,canvas.clientWidth/canvas.clientHeight,.1,100);
+  camera.position.set(0,0,12);
+
+  const renderer=new THREE.WebGLRenderer({canvas,alpha:true,antialias:true});
+  renderer.setPixelRatio(Math.min(devicePixelRatio,2));
+  renderer.setSize(canvas.clientWidth,canvas.clientHeight);
+  renderer.setClearColor(0x000000,0);
+
+  // Lighting
+  const amb=new THREE.AmbientLight(0x1a2e1f,1.5);
+  scene.add(amb);
+  const dir=new THREE.DirectionalLight(0xc49a72,3);
+  dir.position.set(5,5,5);
+  scene.add(dir);
+  const dir2=new THREE.DirectionalLight(0x2d4a32,2);
+  dir2.position.set(-5,-3,2);
+  scene.add(dir2);
+  const pt=new THREE.PointLight(0xdbb990,2,20);
+  pt.position.set(0,3,5);
+  scene.add(pt);
+
+  // Create floating rings (representing weight plates/fitness)
+  const rings=[];
+  const ringGeo=new THREE.TorusGeometry(1,.12,16,80);
+  const ringMat=new THREE.MeshStandardMaterial({
+    color:0x1a2e1f,
+    metalness:.95,
+    roughness:.05,
+    envMapIntensity:1
+  });
+
+  // Rose gold accent rings
+  const ringMatGold=new THREE.MeshStandardMaterial({
+    color:0xc49a72,
+    metalness:.9,
+    roughness:.1,
+  });
+
+  // Create 6 rings at different positions and sizes
+  const ringData=[
+    {pos:[-3.5,-6,0],rot:[Math.PI/3,0,-Math.PI/5],scale:1.2,mat:ringMat,from:0,to:.4},
+    {pos:[3,-6,2],rot:[Math.PI/3,0,Math.PI/4],scale:1,mat:ringMatGold,from:.2,to:.55},
+    {pos:[-2.5,-6,-1],rot:[Math.PI/4,0,-Math.PI/4],scale:.8,mat:ringMat,from:.35,to:.65},
+    {pos:[2.5,-6,1],rot:[Math.PI/3,0,Math.PI/6],scale:1.1,mat:ringMatGold,from:.5,to:.8},
+    {pos:[-1.5,-6,0.5],rot:[Math.PI/5,0,-Math.PI/3],scale:.65,mat:ringMat,from:.6,to:.9},
+    {pos:[1,-6,-0.5],rot:[Math.PI/3,0,Math.PI/5],scale:.9,mat:ringMatGold,from:.75,to:1},
+  ];
+
+  ringData.forEach((d,i)=>{
+    const mesh=new THREE.Mesh(ringGeo,d.mat);
+    mesh.position.set(...d.pos);
+    mesh.rotation.set(...d.rot);
+    mesh.scale.setScalar(d.scale);
+    scene.add(mesh);
+    rings.push({mesh,data:d,baseRot:d.rot.slice()});
+  });
+
+  // Floating particles
+  const partGeo=new THREE.BufferGeometry();
+  const partCount=120;
+  const positions=new Float32Array(partCount*3);
+  const randoms=new Float32Array(partCount*4);
+  for(let i=0;i<partCount;i++){
+    positions[i*3]=(Math.random()-.5)*20;
+    positions[i*3+1]=(Math.random()-.5)*20;
+    positions[i*3+2]=(Math.random()-.5)*10;
+    randoms[i*4]=Math.random();randoms[i*4+1]=Math.random();
+    randoms[i*4+2]=Math.random();randoms[i*4+3]=Math.random();
+  }
+  partGeo.setAttribute('position',new THREE.BufferAttribute(positions,3));
+  const partMat=new THREE.PointsMaterial({color:0xc49a72,size:.04,transparent:true,opacity:.5});
+  const particles=new THREE.Points(partGeo,partMat);
+  scene.add(particles);
+
+  // Scroll state
+  let scrollProgress=0,smoothProgress=0,time=0;
+
+  // Watch scroll on the webgl-trigger section
+  const stickyObs=new IntersectionObserver(entries=>{
+    entries.forEach(e=>{
+      if(e.isIntersecting){wtxt.classList.add('vis');}
+      else{wtxt.classList.remove('vis');}
+    });
+  },{threshold:.1});
+  stickyObs.observe(trigger);
+
+  window.addEventListener('scroll',()=>{
+    const rect=trigger.getBoundingClientRect();
+    const totalH=trigger.offsetHeight-window.innerHeight;
+    const scrolled=-rect.top;
+    scrollProgress=Math.max(0,Math.min(1,scrolled/totalH));
+  });
+
+  // Resize
+  window.addEventListener('resize',()=>{
+    const w=canvas.clientWidth,h=canvas.clientHeight;
+    camera.aspect=w/h;camera.updateProjectionMatrix();
+    renderer.setSize(w,h);
+  });
+
+  // Animation loop
+  function animate(){
+    requestAnimationFrame(animate);
+    time+=.01;
+
+    // Smooth scroll
+    smoothProgress+=(scrollProgress-smoothProgress)*.08;
+    const delta=scrollProgress-smoothProgress;
+
+    // Animate rings - rise from below on scroll
+    rings.forEach((r,i)=>{
+      const d=r.data;
+      const prog=Math.max(0,Math.min(1,(smoothProgress-d.from)/(d.to-d.from)));
+      
+      // Rise from below viewport
+      const startY=d.pos[1];
+      const endY=Math.abs(d.pos[1])+2;
+      r.mesh.position.y=THREE.MathUtils.lerp(startY,endY,prog);
+
+      // Continuous spin on scroll
+      r.mesh.rotation.x+=delta*Math.PI*1.5+Math.sin(time+i)*.002;
+      r.mesh.rotation.z+=delta*Math.PI*.8+Math.cos(time*.7+i)*.002;
+      
+      // Idle float
+      r.mesh.position.y+=Math.sin(time+i*1.3)*.008;
+      r.mesh.position.x=d.pos[0]+Math.sin(time*.5+i)*.15;
+    });
+
+    // Particles drift
+    particles.rotation.y=time*.05;
+    particles.rotation.x=time*.02;
+
+    // Camera subtle movement
+    camera.position.x=Math.sin(time*.3)*.5;
+    camera.position.y=Math.cos(time*.2)*.3;
+    camera.lookAt(0,0,0);
+
+    renderer.render(scene,camera);
+  }
+  animate();
+
+  // Hero canvas particles (simpler, canvas 2D)
+  initHeroCanvas();
+}
+
+// ── HERO CANVAS PARTICLES ──
+function initHeroCanvas(){
+  const canvas=document.getElementById('webgl-canvas');
+  const ctx=canvas.getContext('2d');
+  canvas.width=window.innerWidth;
+  canvas.height=window.innerHeight;
+
+  const pts=Array.from({length:60},()=>({
+    x:Math.random()*canvas.width,
+    y:Math.random()*canvas.height,
+    vx:(Math.random()-.5)*.3,
+    vy:(Math.random()-.5)*.3,
+    r:Math.random()*1.5+.5,
+    o:Math.random()*.4+.1
+  }));
+
+  let mx2=canvas.width/2,my2=canvas.height/2;
+  canvas.addEventListener('mousemove',e=>{mx2=e.clientX;my2=e.clientY;});
+
+  function drawHero(){
+    ctx.clearRect(0,0,canvas.width,canvas.height);
+    pts.forEach(pt=>{
+      pt.x+=pt.vx+(mx2-canvas.width/2)*.0002;
+      pt.y+=pt.vy+(my2-canvas.height/2)*.0002;
+      if(pt.x<0)pt.x=canvas.width;if(pt.x>canvas.width)pt.x=0;
+      if(pt.y<0)pt.y=canvas.height;if(pt.y>canvas.height)pt.y=0;
+      ctx.beginPath();
+      ctx.arc(pt.x,pt.y,pt.r,0,Math.PI*2);
+      ctx.fillStyle=`rgba(196,154,114,${pt.o})`;
+      ctx.fill();
+    });
+
+    // Draw subtle connection lines
+    pts.forEach((a,i)=>{
+      pts.slice(i+1).forEach(b=>{
+        const dist=Math.hypot(a.x-b.x,a.y-b.y);
+        if(dist<120){
+          ctx.beginPath();
+          ctx.moveTo(a.x,a.y);ctx.lineTo(b.x,b.y);
+          ctx.strokeStyle=`rgba(196,154,114,${.08*(1-dist/120)})`;
+          ctx.lineWidth=.5;ctx.stroke();
+        }
+      });
+    });
+    requestAnimationFrame(drawHero);
+  }
+  drawHero();
+
+  window.addEventListener('resize',()=>{
+    canvas.width=window.innerWidth;canvas.height=window.innerHeight;
+  });
+}
+</script>
+</body>
+</html>
